@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dérivées Studio — Première Spé Maths</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">f′</div>
+        <div>
+          <h1 class="brand-title">Dérivées Studio</h1>
+          <div class="brand-sub">Première Spé Maths · Dérivation &amp; Tangentes</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navigation principale">
+        <button type="button" class="nav-tab active" data-view="practice">S'entraîner</button>
+        <button type="button" class="nav-tab" data-view="course">Fiche de cours</button>
+        <button type="button" class="nav-tab" data-view="stats">Ma progression</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="streak-pill" title="Série de bonnes réponses consécutives">
+          🔥 <span id="streakCount">0</span>
+        </div>
+        <button type="button" id="themeToggle" class="icon-btn" title="Basculer thème clair / sombre" aria-label="Changer le thème">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================================================================
+         VUE 1 : ENTRAÎNEMENT DYNAMIQUE
+         ================================================================== -->
+    <section id="view-practice" class="view active">
+      <div class="controls-card">
+        <div class="controls-row">
+          <div class="control-group" role="group" aria-label="Niveau de difficulté">
+            <span class="control-label">Difficulté</span>
+            <button type="button" class="pill-btn diff-facile active" data-diff="facile">Facile</button>
+            <button type="button" class="pill-btn diff-moyen" data-diff="moyen">Moyen</button>
+            <button type="button" class="pill-btn diff-difficile" data-diff="difficile">Difficile</button>
+            <button type="button" class="pill-btn diff-mixte" data-diff="mixte">Mixte</button>
+          </div>
+
+          <div class="control-group" role="group" aria-label="Mode de travail">
+            <span class="control-label">Mode</span>
+            <button type="button" class="pill-btn active" data-mode="free">Libre (infini)</button>
+            <button type="button" class="pill-btn" data-mode="serie5">Série 5 exos</button>
+            <button type="button" class="pill-btn" data-mode="serie10">Série 10 exos</button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="control-group" id="categoryGroup" role="group" aria-label="Thème des exercices">
+            <span class="control-label">Thème</span>
+            <button type="button" class="pill-btn active" data-cat="all">Tous les thèmes</button>
+            <!-- Les 6 thèmes sont injectés par app.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de progression en mode Série -->
+      <div id="serieBar" class="serie-bar">
+        <strong id="serieLabel">Exercice 1 / 5</strong>
+        <div class="serie-progress-wrap">
+          <div class="serie-track"><div id="serieFill" class="serie-fill" style="width: 0%"></div></div>
+          <span id="serieScoreLive">Score : 0</span>
+        </div>
+        <button type="button" id="quitSerieBtn" class="btn btn-ghost btn-sm">Quitter la série</button>
+      </div>
+
+      <!-- Zone de l'exercice courant -->
+      <div id="exerciseMount"></div>
+
+      <!-- Zone de bilan fin de série -->
+      <div id="serieSummaryMount" style="display:none"></div>
+    </section>
+
+    <!-- ==================================================================
+         VUE 2 : FICHE DE COURS & LABO INTERACTIF
+         ================================================================== -->
+    <section id="view-course" class="view">
+      <div class="course-grid">
+        <article class="course-card full">
+          <h2>🔬 Laboratoire interactif : de la sécante à la tangente</h2>
+          <p>
+            Fais tendre <span class="math"><i>h</i></span> vers <span class="math">0</span> avec le curseur :
+            le point <span class="math">M(<i>a</i> + <i>h</i> ; <i>f</i>(<i>a</i> + <i>h</i>))</span> se rapproche de
+            <span class="math">A(<i>a</i> ; <i>f</i>(<i>a</i>))</span>, et la sécante <span class="math">(AM)</span> prend
+            sa position limite : <strong>la tangente en A</strong> !
+          </p>
+          <div class="lab-controls">
+            <div class="lab-slider-wrap">
+              <label for="labHSlider"><strong>Valeur de <span class="math"><i>h</i></span> :</strong> <span id="labHVal">2</span></label>
+              <input id="labHSlider" type="range" min="-2.5" max="2.5" step="0.05" value="2" />
+            </div>
+            <div class="lab-metrics">
+              <div class="metric-chip">Taux de variation : <strong id="labTauxVal">—</strong></div>
+              <div class="metric-chip">Nombre dérivé <span class="math"><i>f</i>′(1)</span> : <strong id="labDerivVal">0,5</strong></div>
+            </div>
+          </div>
+          <div id="secantLabGraph" class="graph-box" style="margin-bottom:0"></div>
+        </article>
+
+        <article class="course-card">
+          <h2>1) Taux de variation</h2>
+          <p>
+            Soit <span class="math"><i>f</i></span> définie sur un intervalle <span class="math"><i>I</i></span>,
+            <span class="math"><i>a</i> ∈ <i>I</i></span> et <span class="math"><i>h</i> ≠ 0</span> tel que <span class="math"><i>a</i> + <i>h</i> ∈ <i>I</i></span>.
+          </p>
+          <div class="theorem-box">
+            <span class="math"><span class="m-frac"><span class="m-num"><i>f</i>(<i>a</i> + <i>h</i>) − <i>f</i>(<i>a</i>)</span><span class="m-den"><i>h</i></span></span></span>
+          </div>
+          <p>
+            <strong>Interprétation :</strong> c'est le coefficient directeur de la sécante <span class="math">(AM)</span> entre
+            <span class="math">A(<i>a</i> ; <i>f</i>(<i>a</i>))</span> et <span class="math">M(<i>a</i> + <i>h</i> ; <i>f</i>(<i>a</i> + <i>h</i>))</span>.
+          </p>
+          <p>
+            <em>Exemple :</em> pour <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>2</sup></span>,
+            <span class="math"><span class="m-frac"><span class="m-num">(<i>a</i> + <i>h</i>)<sup>2</sup> − <i>a</i><sup>2</sup></span><span class="m-den"><i>h</i></span></span> = 2<i>a</i> + <i>h</i></span>.
+          </p>
+        </article>
+
+        <article class="course-card">
+          <h2>2) Nombre dérivé <span class="math"><i>f</i>′(<i>a</i>)</span></h2>
+          <p>
+            On dit que <span class="math"><i>f</i></span> est <strong>dérivable en <span class="math"><i>a</i></span></strong> si,
+            lorsque <span class="math"><i>h</i></span> tend vers <span class="math">0</span>, le taux de variation tend vers un nombre réel fini :
+          </p>
+          <div class="theorem-box">
+            <span class="math"><span class="m-lim"><span class="m-lim-word">lim</span><span class="m-lim-sub"><i>h</i> → 0</span></span><span class="m-frac"><span class="m-num"><i>f</i>(<i>a</i> + <i>h</i>) − <i>f</i>(<i>a</i>)</span><span class="m-den"><i>h</i></span></span> = <i>f</i>′(<i>a</i>)</span>
+          </div>
+          <p>
+            <em>Exemples du cours :</em><br />
+            • Pour <span class="math"><i>f</i>(<i>x</i>) = <i>x</i><sup>2</sup></span> : <span class="math">2<i>a</i> + <i>h</i> → 2<i>a</i></span> donc <span class="math"><i>f</i>′(<i>a</i>) = 2<i>a</i></span>.<br />
+            • Pour <span class="math"><i>g</i>(<i>x</i>) = <span class="m-frac"><span class="m-num">1</span><span class="m-den"><i>x</i></span></span></span> : <span class="math"><span class="m-frac"><span class="m-num">−1</span><span class="m-den"><i>a</i>(<i>a</i> + <i>h</i>)</span></span> → <span class="m-frac"><span class="m-num">−1</span><span class="m-den"><i>a</i><sup>2</sup></span></span></span> donc <span class="math"><i>g</i>′(<i>a</i>) = −<span class="m-frac"><span class="m-num">1</span><span class="m-den"><i>a</i><sup>2</sup></span></span></span>.
+          </p>
+        </article>
+
+        <article class="course-card">
+          <h2>3) Tangente à la courbe <span class="math"><span class="m-cal">C</span><sub><i>f</i></sub></span></h2>
+          <p>
+            La tangente à <span class="math"><span class="m-cal">C</span><sub><i>f</i></sub></span> au point
+            <span class="math">A(<i>a</i> ; <i>f</i>(<i>a</i>))</span> est la droite passant par <span class="math">A</span>
+            et de coefficient directeur <span class="math"><i>f</i>′(<i>a</i>)</span>.
+          </p>
+          <div class="theorem-box">
+            <strong>Théorème :</strong>&nbsp; <span class="math"><i>y</i> = <i>f</i>′(<i>a</i>)(<i>x</i> − <i>a</i>) + <i>f</i>(<i>a</i>)</span>
+          </div>
+          <p>
+            <strong>Démonstration :</strong> pour tout point <span class="math">M(<i>x</i> ; <i>y</i>)</span> de la tangente (<span class="math"><i>x</i> ≠ <i>a</i></span>),
+            <span class="math"><span class="m-frac"><span class="m-num"><i>y</i> − <i>f</i>(<i>a</i>)</span><span class="m-den"><i>x</i> − <i>a</i></span></span> = <i>f</i>′(<i>a</i>) ⇔ <i>y</i> = <i>f</i>′(<i>a</i>)(<i>x</i> − <i>a</i>) + <i>f</i>(<i>a</i>)</span>.
+          </p>
+        </article>
+
+        <article class="course-card">
+          <h2>4) Dérivées usuelles (Première Spé)</h2>
+          <table class="deriv-table">
+            <thead>
+              <tr><th>Fonction <span class="math"><i>f</i>(<i>x</i>)</span></th><th>Dérivée <span class="math"><i>f</i>′(<i>x</i>)</span></th><th>Domaine de dérivabilité</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="math"><i>k</i></span> (constante)</td><td><span class="math">0</span></td><td><span class="math">ℝ</span></td></tr>
+              <tr><td><span class="math"><i>mx</i> + <i>p</i></span></td><td><span class="math"><i>m</i></span></td><td><span class="math">ℝ</span></td></tr>
+              <tr><td><span class="math"><i>x</i><sup>2</sup></span></td><td><span class="math">2<i>x</i></span></td><td><span class="math">ℝ</span></td></tr>
+              <tr><td><span class="math"><i>x</i><sup>3</sup></span></td><td><span class="math">3<i>x</i><sup>2</sup></span></td><td><span class="math">ℝ</span></td></tr>
+              <tr><td><span class="math"><i>x</i><sup><i>n</i></sup></span> (<span class="math"><i>n</i> ∈ ℕ*</span>)</td><td><span class="math"><i>n</i><i>x</i><sup><i>n</i>−1</sup></span></td><td><span class="math">ℝ</span></td></tr>
+              <tr><td><span class="math"><span class="m-frac"><span class="m-num">1</span><span class="m-den"><i>x</i></span></span></span></td><td><span class="math">−<span class="m-frac"><span class="m-num">1</span><span class="m-den"><i>x</i><sup>2</sup></span></span></span></td><td><span class="math">ℝ \ {0}</span></td></tr>
+              <tr><td><span class="math"><span class="m-sqrt">√<span class="m-sqrt-bar"><i>x</i></span></span></span></td><td><span class="math"><span class="m-frac"><span class="m-num">1</span><span class="m-den">2<span class="m-sqrt">√<span class="m-sqrt-bar"><i>x</i></span></span></span></span></span></td><td><span class="math">]0 ; +∞[</span></td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         VUE 3 : PROGRESSION & STATISTIQUES
+         ================================================================== -->
+    <section id="view-stats" class="view">
+      <div class="stats-kpis" id="statsKpis"></div>
+      <div class="course-grid">
+        <div class="course-card">
+          <h2>📊 Réussite par thème</h2>
+          <div id="statsByCat"></div>
+        </div>
+        <div class="course-card">
+          <h2>🎯 Réussite par difficulté</h2>
+          <div id="statsByDiff"></div>
+        </div>
+        <div class="course-card full">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem">
+            <h2 style="margin:0">🕒 Historique récent</h2>
+            <button type="button" id="resetStatsBtn" class="btn btn-ghost btn-sm">Réinitialiser les statistiques</button>
+          </div>
+          <div id="statsHistory" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/math-engine.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/generators.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Ne pas publier les photos personnelles d'exercices
+Exercices/
+*.jpg
+*.jpeg
+*.png
+.DS_Store
